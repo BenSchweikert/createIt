@@ -63,7 +63,10 @@ Results land in `release/`. On Linux the Electron builds run in the `electronuse
 container, so Docker is all that is needed; macOS apps are signed ad hoc there with
 [rcodesign](https://github.com/indygreg/apple-platform-rs) (downloaded once, checksum pinned).
 The apps carry no developer certificate: Windows SmartScreen asks once before the first start,
-macOS refuses the first start and offers "Open Anyway" in System Settings › Privacy & Security. The desktop app
+macOS refuses the first start and offers "Open Anyway" in System Settings › Privacy & Security.
+On macOS move `createIt.app` to Applications before the first start: started from Downloads, macOS
+runs it from a temporary read-only copy, where it can hang with a bouncing icon. If it still does
+not start, `xattr -cr /Applications/createIt.app` removes the download quarantine. The desktop app
 serves the same production build from an `app://` origin; settings and the autosave live in the
 app's own profile, separate from the browser.
 
