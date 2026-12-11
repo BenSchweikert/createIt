@@ -29,7 +29,11 @@ privileged `app://createit/` scheme, sets no menu on Windows/Linux (accelerators
 app's Ctrl shortcuts) and opens external links in the system browser. On Linux `build.sh` runs
 electron-builder in `electronuserland/builder:wine`, macOS there as `zip:arm64 zip:x64` (a dmg needs
 macOS) with the `afterSign` hook `electron/signMac.cjs` signing the bundle ad hoc with rcodesign
-(pinned version + SHA-256 in `build.sh`; electron-builder only signs on macOS). `docker/nginx.conf`
+(pinned version + SHA-256 in `build.sh`; electron-builder only signs on macOS).
+Releases: push a tag `vX.Y.Z` (version in `package.json` first); `.github/workflows/release.yml`
+builds Linux + macOS on ubuntu, Windows natively on windows-latest (Wine cannot start in the
+builder container on GitHub runners), creates the GitHub release and pushes
+`ghcr.io/benschweikert/createit`. `docker/nginx.conf`
 must map `.mjs` (pdf.js worker) to JavaScript.
 
 npm on this machine is Debian's npm 9 with an arborist bug; `.npmrc` sets `legacy-peer-deps=true`.
