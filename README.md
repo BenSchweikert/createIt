@@ -1,12 +1,12 @@
 # createIt
 
-Browser-based parametric part modeler for 3D printing, with a workflow modelled on Autodesk
-Inventor 2013: ribbon, model browser, ViewCube, sketch → dimension → extrude, and the familiar
-shortcuts. German and English user interface.
+Browser-based parametric part modeler for 3D printing. Its workflow is inspired by classic
+desktop CAD such as Autodesk Inventor 2013: ribbon, model browser, view cube, sketch → dimension →
+extrude, and familiar shortcuts. German and English user interface.
 
 Features:
 
-- **Sketches** with the Inventor 2013 sketch tools (draw, modify, pattern), constraints and
+- **Sketches** with a full set of sketch tools (draw, modify, pattern), constraints and
   dimensions solved by FreeCAD's PlaneGCS, on origin planes, work planes and body faces
 - **Features:** extrusion, revolution, sweep, loft, coil, hole, modelled ISO thread, fillet,
   chamfer, shell, rectangular and circular pattern, mirror, emboss text, work planes, user
@@ -21,8 +21,10 @@ Features:
   behind an OpenAI-compatible server; off by default, the API key stays in the browser)
 - Installable offline web app (PWA), Docker image and desktop apps for Windows, Linux and macOS
 
-createIt is an independent project and not affiliated with Autodesk. "Inventor" is mentioned only
-to describe the operating concept.
+createIt is an independent project, written from scratch. It is not affiliated with, endorsed or
+sponsored by Autodesk, Inc., and contains no Autodesk code, icons, images or texts. Autodesk and
+Inventor are registered trademarks of Autodesk, Inc.; they are named only to describe what inspired
+the operating concept.
 
 ## Getting started
 

@@ -1,7 +1,10 @@
 # Bedienung von createIt
 
-Die Bedienung folgt Autodesk Inventor 2013. Diese Datei ist die Referenz für Maus, Tastenkürzel
-und Ribbon-Belegung und wird mit jedem Modul ergänzt.
+Die Bedienung ist von klassischen Desktop-CAD-Programmen wie Autodesk Inventor 2013 inspiriert;
+Vergleiche mit Inventor unten dienen nur der Orientierung. createIt ist ein unabhängiges Projekt
+ohne Verbindung zu Autodesk, Inc.; Autodesk und Inventor sind eingetragene Marken von Autodesk, Inc.
+Diese Datei ist die Referenz für Maus, Tastenkürzel und Ribbon-Belegung und wird mit jedem Modul
+ergänzt.
 
 ## Maus im Grafikbereich
 
@@ -69,7 +72,7 @@ Die Belegung entspricht dem Inventor-Standard, soweit bekannt. Abweichungen werd
 | Verwalten | Parameter: Parameter (fx) · Einfügen: Importieren, KI-Import · Zeichnung |
 | Ansicht | Navigieren: Alles zoomen, Ausgangsansicht, Pan, Zoom, Orbit, Vorherige Ansicht |
 
-## Skizzieren (wie Inventor 2013)
+## Skizzieren
 
 1. Ursprungsebene wählen: im Modellbrowser unter *Ursprung* anklicken oder im Grafikbereich, wenn sie
    sichtbar ist. Dann *2D-Skizze erstellen* (S). Ohne Auswahl blendet der Befehl die drei Ebenen ein

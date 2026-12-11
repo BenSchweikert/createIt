@@ -1,7 +1,8 @@
 # createIt
 
-Browser-based parametric part modeler for 3D printing. Operation follows Autodesk Inventor 2013
-(ribbon, model browser, ViewCube, sketch → dimension → extrude, Inventor shortcuts). Public
+Browser-based parametric part modeler for 3D printing. Operation is inspired by Autodesk Inventor 2013
+(ribbon, model browser, ViewCube, sketch → dimension → extrude, Inventor shortcuts); public texts
+(README, docs, GitHub) say "inspired by" and carry the trademark disclaimer. Public
 repository (GitHub BenSchweikert/createIt, AGPL-3.0-or-later): no secrets, private hosts or personal
 data in code, docs, tests or commit messages. The application menu shows version and licence and
 links the source (`src/shell/buildInfo.ts`, values from `package.json` via Vite `define`); every

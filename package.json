@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Browser-based parametric part modeler with an Inventor-2013-style workflow, made for 3D printing.",
+  "description": "Browser-based parametric part modeler made for 3D printing, with a workflow inspired by classic desktop CAD.",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://github.com/BenSchweikert/createIt",
   "repository": {
