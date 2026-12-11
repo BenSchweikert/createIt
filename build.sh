@@ -12,7 +12,8 @@
 # On Linux the Electron builds run in the electronuserland/builder:wine container, so only
 # Docker is needed (Wine provides the Windows tools). macOS apps built on Linux are .zip only
 # (a .dmg needs macOS tools) and signed ad hoc with rcodesign, downloaded once to
-# ~/.cache/createit-tools. On a Mac the build runs natively with Node.js.
+# ~/.cache/createit-tools. On a Mac the build runs natively with Node.js; in Git Bash on
+# Windows it builds the Windows apps natively.
 #
 # Environment: IMAGE (default createit), TAG (default: version from package.json).
 set -euo pipefail
@@ -99,6 +100,9 @@ build_electron() {
   prepare_web
   if [ "$OS" = Darwin ]; then
     build_native "${flags[@]}"
+  elif [[ "$OS" == MINGW* || "$OS" == MSYS* || "$OS" == CYGWIN* ]]; then
+    # Git Bash on Windows: only the Windows apps, built natively (no Wine needed).
+    build_native --win
   else
     EXTRA=()
     local args=()

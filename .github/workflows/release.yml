@@ -1,5 +1,6 @@
 # A tag v1.2.3 builds the desktop apps for Linux, Windows and macOS, attaches them to a GitHub
-# release and pushes the Docker image to ghcr.io/<owner>/createit.
+# release and pushes the Docker image to ghcr.io/<owner>/createit. Windows is built on a Windows
+# runner: Wine (used by build.sh on Linux) cannot start inside containers on GitHub's runners.
 name: Release
 
 on:
@@ -12,8 +13,18 @@ permissions:
 
 jobs:
   desktop:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            targets: linux mac
+          - os: windows-latest
+            targets: win
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -22,13 +33,31 @@ jobs:
           cache: npm
       - name: Version from the tag
         run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
-      - run: ./build.sh electron
+      - run: ./build.sh ${{ matrix.targets }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps-${{ matrix.os }}
+          path: |
+            release/*.AppImage
+            release/*.deb
+            release/*.exe
+            release/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: apps
+          merge-multiple: true
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "createIt $GITHUB_REF_NAME" --generate-notes \
-            release/*.AppImage release/*.deb release/*.exe release/*.zip
+          ls -l apps
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "createIt $GITHUB_REF_NAME" --generate-notes apps/*
 
   docker:
     runs-on: ubuntu-latest
