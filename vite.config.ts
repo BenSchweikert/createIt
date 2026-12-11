@@ -22,7 +22,9 @@ export default defineConfig({
     },
   },
   // The OpenCascade WebAssembly glue must not be pre-bundled, or its wasm lookup breaks.
-  optimizeDeps: { exclude: ['replicad-opencascadejs'] },
+  // replicad and opentype.js are only imported by the geometry worker, which Vite's dependency
+  // scan does not see: discovered late, they make a fresh dev server reload the page.
+  optimizeDeps: { exclude: ['replicad-opencascadejs'], include: ['replicad', 'opentype.js'] },
   worker: { format: 'es' },
   server: { port: 5173, strictPort: true },
   test: {
