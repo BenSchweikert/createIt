@@ -81,7 +81,8 @@ npm run e2e      # end-to-end tests
 
 Every feature is a module in `src/modules/<id>/` that registers with the core through extension
 points (commands, ribbon groups, settings, printer profiles, …). See `CLAUDE.md` for the
-architecture rules and `docs/bedienung.md` for mouse and keyboard reference.
+architecture rules and [docs/usage.md](docs/usage.md) for the mouse, keyboard and ribbon reference
+(German: [docs/bedienung.md](docs/bedienung.md)).
 
 ## Third-party software
 

@@ -4,7 +4,7 @@ Die Bedienung ist von klassischen Desktop-CAD-Programmen wie Autodesk Inventor 2
 Vergleiche mit Inventor unten dienen nur der Orientierung. createIt ist ein unabhängiges Projekt
 ohne Verbindung zu Autodesk, Inc.; Autodesk und Inventor sind eingetragene Marken von Autodesk, Inc.
 Diese Datei ist die Referenz für Maus, Tastenkürzel und Ribbon-Belegung und wird mit jedem Modul
-ergänzt.
+ergänzt. Englische Fassung: [usage.md](usage.md).
 
 ## Maus im Grafikbereich
 
@@ -35,7 +35,7 @@ Das Standard-Profil übernimmt die Belegung von Inventor 2013.
 | F2 | Pan | view-navigation | vorhanden |
 | F3 | Zoom | view-navigation | vorhanden |
 | F4 | Orbit | view-navigation | vorhanden |
-| F5 | Vorherige Ansicht | view-navigation | vorhanden |
+| F5 | Vorherige Ansicht · Darstellung: Halbschnittansicht | view-navigation | vorhanden |
 | F6 | Ausgangsansicht | view-navigation | vorhanden |
 | Pos1 | Alles zoomen | view-navigation | vorhanden |
 | Esc | Befehl beenden | Rahmen | vorhanden |
@@ -64,13 +64,13 @@ Die Belegung entspricht dem Inventor-Standard, soweit bekannt. Abweichungen werd
 
 | Register | Gruppen |
 | --- | --- |
-| 3D-Modell | Skizze: 2D-Skizze erstellen · Erstellen: Extrusion, Drehung · Ändern: Bohrung, Rundung, Fase, Wandung · Muster: Rechteckig, Polar, Spiegeln · Arbeitselemente: Ebene · Grundkörper: Quader, Zylinder · 3D-Druck: Für 3D-Druck exportieren |
+| 3D-Modell | Skizze: 2D-Skizze erstellen · Erstellen: Extrusion, Drehung, Sweeping, Spirale, Erhebung, Prägen · Ändern: Bohrung, Rundung, Fase, Wandung, Gewinde · Muster: Rechteckig, Polar, Spiegeln · Arbeitselemente: Ebene · Grundkörper: Quader, Zylinder · 3D-Druck: Für 3D-Druck exportieren |
 | Skizze (nur in einer Skizze) | Erstellen: Linie, Kreis, Bogen, Rechteck, Geometrie projizieren, Mittelpunktbogen, Tangentialer Bogen, Mittelpunkt-Rechteck, Langloch, Polygon, Punkt, Rundung, Fase · Ändern: Verschieben, Kopieren, Drehen, Stutzen, Dehnen, Versatz · Muster: Rechteckig, Polar, Spiegeln · Abhängig machen: Bemaßung, Koinzident, Horizontal, Vertikal, Parallel, Lotrecht, Gleich, Fest, Tangential, Kollinear, Konzentrisch, Symmetrisch (nur Symbole, Name im Tooltip) · Format: Konstruktion · Beenden: Skizze fertig stellen |
 | Zusammenfügen | Komponente: Platzieren · Position: Abhängig machen |
 | Prüfen | Messen · Analyse: Druckanalyse · Überlagerung: Überlagerung analysieren |
 | Extras | Optionen: Anwendungsoptionen |
 | Verwalten | Parameter: Parameter (fx) · Einfügen: Importieren, KI-Import · Zeichnung |
-| Ansicht | Navigieren: Alles zoomen, Ausgangsansicht, Pan, Zoom, Orbit, Vorherige Ansicht |
+| Ansicht | Navigieren: Alles zoomen, Ausgangsansicht, Pan, Zoom, Orbit, Vorherige Ansicht · Darstellung: Halbschnittansicht |
 
 ## Skizzieren
 
@@ -414,7 +414,7 @@ Technische Zeichnung des Bauteils auf einem Blatt DIN A4 oder A3 quer, mit Rahme
 - Einstellungen und Maße der Zeichnung werden mit dem Bauteil gespeichert (auch in der
   `.cit.json`-Datei); jede Änderung ist ein Rückgängig-Schritt.
 - Speichern als PDF (Vektor, zum Drucken in Originalgröße), SVG oder DXF (R12, Layer SICHTBAR,
-  VERDECKT, MASSE, RAHMEN, TEXT – für CAD und Laserschneider).
+  VERDECKT, MASSE, MITTELLINIE, RAHMEN, TEXT – für CAD und Laserschneider).
 - Gezeichnet werden die sichtbaren Volumenkörper; die Ansichten werden jedes Mal aus dem aktuellen
   Modell berechnet. Einzelheiten (Detailansichten) gibt es noch nicht.
 

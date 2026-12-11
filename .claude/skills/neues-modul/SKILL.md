@@ -52,4 +52,4 @@ npm test          # Unit-, Konformitäts- und Architekturtests
 npm run e2e       # wenn das Modul etwas Bedienbares hinzufügt
 ```
 
-Für bedienbare Funktionen einen Playwright-Ablauf in `tests/e2e/` ergänzen. Neue Tastenkürzel in `docs/bedienung.md` eintragen.
+Für bedienbare Funktionen einen Playwright-Ablauf in `tests/e2e/` ergänzen. Neue Tastenkürzel und Befehle in `docs/usage.md` (englisch) und `docs/bedienung.md` (deutsch) eintragen.
