@@ -100,7 +100,8 @@ New module: use the project skill `/neues-modul <art> <name>`.
 
 ## Conventions
 
-- Code, comments, commit messages in English. User-facing docs may be German.
+- Code, comments, commit messages in English. Everything published on GitHub (README, docs,
+  release notes, repository description) defaults to English; the app UI stays German and English.
 - Commit messages carry no AI attribution (no `Co-Authored-By: Claude`, no session links); the
   README's "Made with AI" section states the AI involvement instead.
 - No Autodesk logos, icons or copied texts; own SVG icons only.
