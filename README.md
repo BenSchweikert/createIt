@@ -1,0 +1,78 @@
+# createIt
+
+Browser-based parametric part modeler for 3D printing, with a workflow modelled on Autodesk
+Inventor 2013: ribbon, model browser, ViewCube, sketch → dimension → extrude, and the familiar
+shortcuts. German and English user interface.
+
+Features:
+
+- **Sketches** with the Inventor 2013 sketch tools (draw, modify, pattern), constraints and
+  dimensions solved by FreeCAD's PlaneGCS, on origin planes, work planes and body faces
+- **Features:** extrusion, revolution, sweep, loft, coil, hole, modelled ISO thread, fillet,
+  chamfer, shell, rectangular and circular pattern, mirror, emboss text, work planes, user
+  parameters with formulas, suppress, undo/redo
+- **Assemblies (lightweight):** place parts as components, mate/flush/angle constraints, interference
+  check
+- **Drawings:** projected views with hidden lines, section view, centre lines, automatic and
+  manual dimensions; PDF, SVG and DXF
+- **3D printing:** STL, 3MF and STEP export with printability check and lay-flat, print analysis
+  (overhang, wall thickness), clearance setting for fits; STEP/STL import; measure, section view
+- **AI import** of drawings, PDFs and photos into parametric features (Claude or a local model
+  behind an OpenAI-compatible server; off by default, the API key stays in the browser)
+- Installable offline web app (PWA), Docker image and desktop apps for Windows, Linux and macOS
+
+createIt is an independent project and not affiliated with Autodesk. "Inventor" is mentioned only
+to describe the operating concept.
+
+## Getting started
+
+```bash
+./start.sh         # installs dependencies if needed, opens http://localhost:5173
+./start.sh prod    # production build on http://localhost:4173
+./start.sh --lan   # dev server reachable from other devices in the network
+```
+
+## Distribution
+
+```bash
+./build.sh docker      # image "createit": nginx serving the web app on port 80
+docker run -d -p 8080:80 createit   # -> http://localhost:8080
+./build.sh linux win   # desktop app (Electron): AppImage, .deb, Windows installer and zip
+./build.sh mac         # .zip for Apple silicon and Intel (on a Mac also .dmg)
+./build.sh electron    # all three platforms
+```
+
+Results land in `release/`. On Linux the Electron builds run in the `electronuserland/builder:wine`
+container, so Docker is all that is needed; macOS apps are signed ad hoc there with
+[rcodesign](https://github.com/indygreg/apple-platform-rs) (downloaded once, checksum pinned).
+The apps carry no developer certificate: Windows SmartScreen asks once before the first start,
+macOS refuses the first start and offers "Open Anyway" in System Settings › Privacy & Security. The desktop app
+serves the same production build from an `app://` origin; settings and the autosave live in the
+app's own profile, separate from the browser.
+
+## Development
+
+```bash
+npm run typecheck
+npm test         # unit, module conformance and architecture tests
+npx playwright install chromium   # once
+npm run e2e      # end-to-end tests
+```
+
+Every feature is a module in `src/modules/<id>/` that registers with the core through extension
+points (commands, ribbon groups, settings, printer profiles, …). See `CLAUDE.md` for the
+architecture rules and `docs/bedienung.md` for mouse and keyboard reference.
+
+## Third-party software
+
+Geometry: [OpenCascade](https://dev.opencascade.org/) (LGPL-2.1 with the Open CASCADE exception)
+via [replicad](https://replicad.xyz/) (MIT). Sketch solver: [PlaneGCS](https://github.com/Salusoft89/planegcs)
+from FreeCAD (LGPL-2.0-or-later). Both run as separate WebAssembly files that can be replaced by a
+modified build. Text: Liberation Sans (SIL Open Font License 1.1). Every build contains
+`third-party-licenses.txt` with the licences of all bundled packages.
+
+## License
+
+createIt is free software under the [GNU Affero General Public License v3.0 or later](LICENSE).
+If you run a modified version for others, also over a network, you have to offer them its
+source code; the application menu links the source of each build (`homepage` in `package.json`).

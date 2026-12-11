@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.vite/
+.env*
+release/
+electron/node_modules/
+electron/web/
+electron/resources/

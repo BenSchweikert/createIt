@@ -1,0 +1,84 @@
+{
+  "name": "createit-desktop",
+  "productName": "createIt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parametric part modeler for 3D printing.",
+  "author": "createIt",
+  "homepage": "https://github.com/BenSchweikert/createIt",
+  "license": "AGPL-3.0-or-later",
+  "main": "main.cjs",
+  "desktopName": "createit.desktop",
+  "build": {
+    "appId": "app.createit.desktop",
+    "productName": "createIt",
+    "directories": {
+      "output": "../release",
+      "buildResources": "resources"
+    },
+    "afterSign": "signMac.cjs",
+    "files": [
+      "main.cjs",
+      "web/**/*"
+    ],
+    "asar": true,
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Graphics",
+      "maintainer": "createIt",
+      "executableName": "createit",
+      "syncDesktopName": true,
+      "artifactName": "createIt-${version}-linux-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "createIt-${version}-windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design",
+      "identity": "-",
+      "artifactName": "createIt-${version}-mac-${arch}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,50 @@
+import { defineModule } from '@core/api';
+
+// Own artwork for a 24x24 grid, stroked with currentColor.
+const ICON = '<rect x="4" y="4" width="16" height="16" rx="2"/>';
+
+/** TODO: one sentence on what this module adds. */
+export default defineModule({
+  id: '__ID__',
+  version: '1.0.0',
+  requires: ['workspace-part'],
+  translations: {
+    de: {
+      '__ID__.group': 'TODO Gruppe',
+      '__ID__.run': '__LABEL_DE__',
+      '__ID__.settings': 'TODO Einstellungsgruppe',
+      '__ID__.example': 'TODO Beispiel-Einstellung',
+    },
+    en: {
+      '__ID__.group': 'TODO Group',
+      '__ID__.run': '__LABEL_EN__',
+      '__ID__.settings': 'TODO settings group',
+      '__ID__.example': 'TODO example setting',
+    },
+  },
+  contributes: {
+    ribbonGroups: [{ id: '__ID__.group', tab: '3d-model', labelKey: '__ID__.group', order: 100 }],
+    commands: [
+      {
+        id: '__ID__.run',
+        labelKey: '__ID__.run',
+        icon: ICON,
+        // shortcut: 'E', // Inventor 2013 default only
+        ribbon: { tab: '3d-model', group: '__ID__.group', order: 10, size: 'large' },
+        run: ({ services, settings }) => {
+          void services;
+          void settings;
+          // TODO
+        },
+      },
+    ],
+    settings: [
+      {
+        id: '__ID__',
+        labelKey: '__ID__.settings',
+        order: 100,
+        fields: [{ key: '__ID__.example', labelKey: '__ID__.example', type: 'boolean', default: true }],
+      },
+    ],
+  },
+});

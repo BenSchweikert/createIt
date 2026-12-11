@@ -1,0 +1,10 @@
+import { describe, expect, it } from 'vitest';
+import manifest from './index';
+
+// Generic checks (translations, ids, shortcuts, settings) run for every module in
+// tests/conformance. Test this module's own behaviour here.
+describe('__ID__', () => {
+  it('contributes its command', () => {
+    expect(manifest.contributes.commands?.map((c) => c.id)).toContain('__ID__.run');
+  });
+});
