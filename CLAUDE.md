@@ -97,6 +97,8 @@ New module: use the project skill `/neues-modul <art> <name>`.
 ## Conventions
 
 - Code, comments, commit messages in English. User-facing docs may be German.
+- Commit messages carry no AI attribution (no `Co-Authored-By: Claude`, no session links); the
+  README's "Made with AI" section states the AI involvement instead.
 - No Autodesk logos, icons or copied texts; own SVG icons only.
 - Coordinates: Y up, front view looks along -Z (camera on +Z), as Inventor's default part template.
   Exported files keep the coordinates, so something modelled on the XY plane lies flat in the slicer.

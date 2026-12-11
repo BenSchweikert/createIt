@@ -26,6 +26,21 @@ sponsored by Autodesk, Inc., and contains no Autodesk code, icons, images or tex
 Inventor are registered trademarks of Autodesk, Inc.; they are named only to describe what inspired
 the operating concept.
 
+## Screenshots
+
+![Part modelled in createIt: base plate with bearing eye, cross hole and mounting holes, model browser on the left](docs/screenshots/model.png)
+
+| | |
+|---|---|
+| ![Sketch with constraints and dimensions driven by user parameters (fx)](docs/screenshots/sketch.png) | ![Drawing with standard views, section A–A, centre lines and automatic dimensions](docs/screenshots/drawing.png) |
+| Sketch with constraints and parameter-driven dimensions | Drawing: standard views, section A–A, centre lines, dimensions |
+| ![Print analysis: bed contact in blue, overhang that needs supports in red](docs/screenshots/analysis.png) | ![Export for 3D printing with printability check](docs/screenshots/export.png) |
+| Print analysis: bed contact (blue), overhang needing supports (red) | Export with printability check (watertight, volume, build volume) |
+| ![AI import: build plan with parameters and steps, read from a pasted answer](docs/screenshots/ai-import.png) | |
+| AI import: the build plan before it becomes features | |
+
+The screenshots are taken automatically by `docs/screenshots/capture.mjs`.
+
 ## Getting started
 
 ```bash
@@ -72,6 +87,12 @@ via [replicad](https://replicad.xyz/) (MIT). Sketch solver: [PlaneGCS](https://g
 from FreeCAD (LGPL-2.0-or-later). Both run as separate WebAssembly files that can be replaced by a
 modified build. Text: Liberation Sans (SIL Open Font License 1.1). Every build contains
 `third-party-licenses.txt` with the licences of all bundled packages.
+
+## Made with AI
+
+createIt was built with the help of AI: large parts of the code, tests and documentation were
+written with Claude (Anthropic) under the author's direction, and checked by the automated test
+suite (unit, architecture and end-to-end tests) and by hand.
 
 ## License
 
