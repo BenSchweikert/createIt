@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { settled } from './settled';
 
 test.use({ locale: 'de-DE' });
 
@@ -14,7 +15,6 @@ test.beforeEach(async ({ page }) => {
 type V3 = [number, number, number];
 const features = (page: Page) => page.evaluate(() => window.__createit!.getFeatures().map((f) => f.name));
 const volume = async (page: Page) => (await page.evaluate(() => window.__createit!.getBodies()))[0]?.volume ?? 0;
-const settled = (page: Page) => expect.poll(() => page.evaluate(() => window.__createit!.isAnimating())).toBe(false);
 
 async function at(page: Page, p: V3) {
   const box = (await page.getByTestId('viewport').boundingBox())!;

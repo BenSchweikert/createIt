@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { settled } from './settled';
 
 test.use({ locale: 'de-DE' });
 
@@ -9,7 +10,6 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.__createit?.kernelStatus()), { timeout: 45_000 }).toBe('ready');
 });
 
-const settled = (page: Page) => expect.poll(() => page.evaluate(() => window.__createit!.isAnimating())).toBe(false);
 
 /** Screen position of a point on the XY plane (sketch coordinates = world X, Y). */
 async function at(page: Page, x: number, y: number) {
