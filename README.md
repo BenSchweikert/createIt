@@ -41,7 +41,33 @@ the operating concept.
 
 The screenshots are taken automatically by `docs/screenshots/capture.mjs`.
 
-## Getting started
+## Install
+
+- **Desktop app:** Windows, Linux (AppImage, .deb) and macOS (Apple silicon, Intel) from the
+  [releases page](https://github.com/BenSchweikert/createIt/releases/latest).
+- **Self-hosted:** a static nginx container, no database, no backend; all geometry runs in the
+  browser and nothing is stored on the server.
+
+  ```bash
+  docker run -d -p 8080:80 --name createit ghcr.io/benschweikert/createit:latest
+  ```
+
+  or with Docker Compose:
+
+  ```yaml
+  services:
+    createit:
+      image: ghcr.io/benschweikert/createit:latest
+      ports:
+        - "8080:80"
+      restart: unless-stopped
+  ```
+
+  Then open http://localhost:8080. Put it behind your reverse proxy with HTTPS to use it from
+  other devices: the browser only installs the offline app (PWA) and allows clipboard access in a
+  secure context.
+
+## Getting started (from source)
 
 ```bash
 ./start.sh         # installs dependencies if needed, opens http://localhost:5173
