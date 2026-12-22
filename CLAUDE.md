@@ -157,7 +157,7 @@ New module: use the project skill `/neues-modul <art> <name>`.
    clipping plane on body materials, inside drawn by a BackSide cap mesh in red, picks on the
    clipped side ignored); STEP export (`export-step`: writers get `ExportBody.solid` and
    `context.kernel`; `kernel.stepFile` writes AP214 synchronously via the OCCT FS, honours `layFlat`); import (`import-file`: STEP/STL kept in the feature as deflated base64,
-   `kernel.importFile`; OCCT 8's STL reader returns loose triangles, so they are sewn before MakeSolid);
+   `kernel.importFile`; OCCT 8's STL reader returns loose triangles, so they are sewn before MakeSolid; files up to 100 MB, STL at most 60,000 triangles – denser meshes exhaust the WASM memory; the worker caches imported solids by content hash; the autosave lives in IndexedDB with a marker key in localStorage; never use replicad's `shape.faces`/`shape.edges` in the kernel – they are quadratic – but `subShapes()`);
    body visibility (`document.hiddenBodies`, display only, no undo step; viewport skips hidden bodies
    when picking) and export of chosen bodies (`ExportRequest.bodyIds`, default = visible bodies);
    emboss (`feature-emboss`: text typed in the dialog, placed at free sketch points or the sketch

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 
@@ -190,6 +191,46 @@ test('imports an STL file as a body (Verwalten › Importieren)', async ({ page 
   const [body] = await settledBodies(page);
   expect(body!.volume).toBeCloseTo(1000, 3);
   await expect(page.locator('[data-feature="Importiert1"]')).toBeVisible();
+});
+
+test('imports a STEP file of several megabytes and keeps it over a reload', async ({ page }) => {
+  test.setTimeout(90_000);
+  await createPrimitive(page, 'box', { length: '20', width: '20', height: '20' });
+  await settledBodies(page);
+  const dialog = await openExport(page);
+  await dialog.locator('select[name="format"]').selectOption('export-step.step');
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('export-save').click()]);
+  const step = (await readFile((await download.path())!)).toString('utf8');
+  await page.keyboard.press('Escape');
+  // A 4 MB comment of random text: about 3 MB even when compressed (the old limit).
+  const junk = randomBytes(3_000_000).toString('base64').replace(/(.{72})/g, '$1\n');
+  const big = Buffer.from(step.replace('DATA;', `DATA;\n/* ${junk} */`));
+  expect(big.length).toBeGreaterThan(4_000_000);
+
+  page.on('dialog', (d) => void d.accept());
+  await page.locator('.quick-access [data-command="app-file.new"]').click();
+  await page.getByRole('tab', { name: 'Verwalten' }).click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-command="import-file.import"]').click()]);
+  await chooser.setFiles({ name: 'gross.stp', mimeType: 'application/step', buffer: big });
+  await expect(page.getByTestId('notification')).toContainText('„gross.stp“ importiert.', { timeout: 30_000 });
+  expect((await settledBodies(page))[0]!.volume).toBeCloseTo(8000, 3);
+
+  // The autosave (IndexedDB) holds the part with the file.
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__createit?.kernelStatus()), { timeout: 45_000 }).toBe('ready');
+  await expect(page.locator('[data-feature="Importiert1"]')).toBeVisible();
+  await expect.poll(async () => (await bodies(page))[0]?.volume ?? 0, { timeout: 30_000 }).toBeCloseTo(8000, 3);
+});
+
+test('refuses an STL mesh that is too dense for a solid body', async ({ page }) => {
+  const stl = Buffer.alloc(84 + 70_000 * 50);
+  stl.writeUInt32LE(70_000, 80);
+  await page.getByRole('tab', { name: 'Verwalten' }).click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-command="import-file.import"]').click()]);
+  await chooser.setFiles({ name: 'dicht.stl', mimeType: 'model/stl', buffer: stl });
+  await expect(page.getByTestId('notification')).toContainText('70.000 Dreiecke');
+  expect(await page.evaluate(() => window.__createit!.getFeatures().length)).toBe(0);
 });
 
 test('several bodies: hide one in the model browser, export only the visible one', async ({ page }) => {

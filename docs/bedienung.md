@@ -456,13 +456,15 @@ Die Legende nennt die Fläche je Farbe. Berechnet wird auf dem Anzeigenetz; bei 
 STEP- (*.step, *.stp) oder STL-Dateien (*.stl) als Körper laden, z. B. ein gekauftes Gehäuse als
 Grundlage oder ein Bauteil von Printables zum Anpassen. Ist schon ein Körper da, wird vereinigt,
 sonst entsteht ein neuer Körper; Operation und (bei STL) die Einheit der Datei lassen sich über
-*Bearbeiten* am Eintrag „Importiert1“ ändern. Die Datei wird komprimiert im Bauteil gespeichert
-(bis 3 MB komprimiert).
+*Bearbeiten* am Eintrag „Importiert1“ ändern. Importiert werden können Dateien bis 100 MB; die
+Datei wird komprimiert im Bauteil gespeichert.
 - **STEP** ist exakt: Bohrungen, Rundungen, Fasen und Skizzen auf den Flächen funktionieren wie bei
   eigenen Körpern.
 - **STL** ist ein Dreiecksnetz ohne Einheit: Vereinigen, Differenz, Bohrungen durch ebene Bereiche
-  gehen, Rundungen und Fasen an Netzkanten nicht. Große Netze machen das Modell langsam. Das Netz
-  muss geschlossen sein.
+  gehen, Rundungen und Fasen an Netzkanten nicht. Das Netz muss geschlossen sein. Jedes Dreieck
+  wird zu einer Fläche des Körpers, deshalb gehen höchstens 60.000 Dreiecke (ein Netz mit 50.000
+  Dreiecken braucht etwa eine halbe Minute); dichtere Netze vorher vereinfachen, z. B. mit
+  „Decimate“ in Blender.
 
 ## KI-Import (Verwalten › Einfügen › KI-Import)
 

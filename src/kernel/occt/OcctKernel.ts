@@ -39,6 +39,40 @@ function drawRegion(region: Region2D): Drawing {
 }
 
 type Face3D = Shape3D['faces'][number];
+type Edge3D = Shape3D['edges'][number];
+/** Upper bound for OpenCascade shape hashes (as replicad's `hashCode`). */
+const HASH_MAX = 2147483647;
+
+/**
+ * The distinct faces or edges of a shape in explorer order, like replicad's `shape.faces` /
+ * `shape.edges`. replicad compares every new sub-shape with all earlier ones, which takes minutes
+ * for meshes with thousands of faces (imported STL files); an indexed map makes it linear.
+ */
+function subShapes(shape: Shape3D, kind: 'face'): Face3D[];
+function subShapes(shape: Shape3D, kind: 'edge'): Edge3D[];
+function subShapes(shape: Shape3D, kind: 'face' | 'edge'): (Face3D | Edge3D)[] {
+  const oc = getOC();
+  const topo = kind === 'face' ? oc.TopAbs_ShapeEnum.TopAbs_FACE : oc.TopAbs_ShapeEnum.TopAbs_EDGE;
+  const explorer = new oc.TopExp_Explorer(shape.wrapped, topo, oc.TopAbs_ShapeEnum.TopAbs_SHAPE);
+  // Same hash first, then IsSame: the hash ignores orientation, as IsSame does.
+  const seen = new Map<number, (Face3D | Edge3D)[]>();
+  const out: (Face3D | Edge3D)[] = [];
+  try {
+    for (; explorer.More(); explorer.Next()) {
+      const item = explorer.Current();
+      const hash = oc.ReplicadShapeHasher.HashCode(item, HASH_MAX);
+      const bucket = seen.get(hash) ?? [];
+      if (bucket.some((s) => s.wrapped.IsSame(item))) continue;
+      const wrapped = cast(kind === 'face' ? oc.TopoDS.Face(item) : oc.TopoDS.Edge(item)) as Face3D | Edge3D;
+      bucket.push(wrapped);
+      seen.set(hash, bucket);
+      out.push(wrapped);
+    }
+  } finally {
+    explorer.delete();
+  }
+  return out;
+}
 
 /** Axis, radius and side of a cylindrical face, read from its OpenCascade surface. */
 function cylinderOf(face: Face3D, center: Vec3): CylinderData | undefined {
@@ -424,7 +458,7 @@ class OcctKernel implements GeometryKernel {
         return { kind: 'body', volume: measureVolume(solid), area: measureArea(solid), size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] as Vec3 };
       }
       if (item.kind === 'face') {
-        const face = solid.faces[item.index ?? -1];
+        const face = subShapes(solid, 'face')[item.index ?? -1];
         if (!face) throw new Error('The face no longer exists');
         shapes.push(face);
         const element: ElementMeasure = { kind: 'face', area: measureArea(face) };
@@ -442,7 +476,7 @@ class OcctKernel implements GeometryKernel {
         directions.push(direction);
         return element;
       }
-      const edge = solid.edges[item.index ?? -1];
+      const edge = subShapes(solid, 'edge')[item.index ?? -1];
       if (!edge) throw new Error('The edge no longer exists');
       shapes.push(edge);
       const element: ElementMeasure = { kind: 'edge', length: measureLength(edge) };
@@ -509,7 +543,7 @@ class OcctKernel implements GeometryKernel {
   }
 
   faces(solid: Solid): FaceInfo[] {
-    return toShape(solid).faces.map((face) => {
+    return subShapes(toShape(solid), 'face').map((face) => {
       // Only planar faces need a normal (for sketches); on curved faces the centre of
       // mass is not on the surface and evaluating a normal there can fail.
       let center: Vec3 = [0, 0, 0];
@@ -525,13 +559,13 @@ class OcctKernel implements GeometryKernel {
   }
 
   edgeInfo(solid: Solid): EdgeInfo[] {
-    return toShape(solid).edges.map((edge) => ({ mid: edge.pointAt(0.5).toTuple() as Vec3 }));
+    return subShapes(toShape(solid), 'edge').map((edge) => ({ mid: edge.pointAt(0.5).toTuple() as Vec3 }));
   }
 
   fillet(solid: Solid, edges: Vec3[], radius: number): Solid {
     if (!(radius > 0)) throw new Error('Fillet radius must be positive');
     const shape = toShape(solid);
-    const mids = shape.edges.map((edge) => edge.pointAt(0.5).toTuple() as Vec3);
+    const mids = subShapes(shape, 'edge').map((edge) => edge.pointAt(0.5).toTuple() as Vec3);
     requireAll(edges.map((e) => mids.some((m) => near(e, m))), 'edges');
     return toSolid(shape.fillet((edge) => (edges.some((e) => near(e, edge.pointAt(0.5).toTuple() as Vec3)) ? radius : null)));
   }
@@ -539,7 +573,7 @@ class OcctKernel implements GeometryKernel {
   chamfer(solid: Solid, edges: Vec3[], distance: number): Solid {
     if (!(distance > 0)) throw new Error('Chamfer distance must be positive');
     const shape = toShape(solid);
-    const mids = shape.edges.map((edge) => edge.pointAt(0.5).toTuple() as Vec3);
+    const mids = subShapes(shape, 'edge').map((edge) => edge.pointAt(0.5).toTuple() as Vec3);
     requireAll(edges.map((e) => mids.some((m) => near(e, m))), 'edges');
     return toSolid(shape.chamfer((edge) => (edges.some((e) => near(e, edge.pointAt(0.5).toTuple() as Vec3)) ? distance : null)));
   }
@@ -548,7 +582,7 @@ class OcctKernel implements GeometryKernel {
     if (!(thickness > 0)) throw new Error('Wall thickness must be positive');
     const shape = toShape(solid);
     const found = openFaces.map(() => false);
-    const faces = shape.faces.filter((face) => {
+    const faces = subShapes(shape, 'face').filter((face) => {
       const i = openFaces.findIndex((c) => near(c, face.center.toTuple() as Vec3));
       if (i >= 0) found[i] = true;
       return i >= 0;
@@ -618,7 +652,7 @@ class OcctKernel implements GeometryKernel {
       angularTolerance: options.angularTolerance * DEG,
     });
     // faceGroups come in face order but are keyed by hash; map them onto faces() order.
-    const order = new Map(toShape(solid).faces.map((f, i) => [f.hashCode, i]));
+    const order = new Map(subShapes(toShape(solid), 'face').map((f, i) => [f.hashCode, i]));
     const faceGroups = new Array<{ start: number; count: number }>(order.size).fill({ start: 0, count: 0 });
     for (const g of mesh.faceGroups) {
       const i = order.get(g.faceId);
@@ -642,7 +676,7 @@ class OcctKernel implements GeometryKernel {
     // Each edge is a polyline of `count` points; turn it into segments, in edgeInfo() order.
     const out: number[] = [];
     const groups: EdgeMesh['groups'] = [];
-    for (const edge of shape.edges) {
+    for (const edge of subShapes(shape, 'edge')) {
       const g = byHash.get(edge.hashCode);
       const start = out.length / 6;
       if (g) {

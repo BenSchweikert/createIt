@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 type V3 = [number, number, number];
-const volume = async (page: Page) => (await page.evaluate(() => window.__createit!.getBodies()))[0]?.volume ?? 0;
+const volume = async (page: Page) => (await page.evaluate(() => window.__createit?.getBodies() ?? []))[0]?.volume ?? 0;
 const cyl = (r: number, h: number) => Math.PI * r * r * h;
 
 async function at(page: Page, p: V3) {

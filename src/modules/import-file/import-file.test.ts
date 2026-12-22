@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import manifest from './index';
-import { formatOf, pack, unpack } from './codec';
+import { MAX_STL_TRIANGLES, formatOf, importProblem, pack, stlTriangleCount, unpack } from './codec';
 
 describe('import-file', () => {
   it('contributes its command', () => {
@@ -19,5 +19,21 @@ describe('import-file', () => {
     expect(formatOf('a.stp')).toBe('step');
     expect(formatOf('b.stl')).toBe('stl');
     expect(formatOf('c.obj')).toBeNull();
+  });
+
+  it('counts the triangles of binary and ASCII STL files', () => {
+    const binary = new Uint8Array(84 + 3 * 50);
+    new DataView(binary.buffer).setUint32(80, 3, true);
+    expect(stlTriangleCount(binary)).toBe(3);
+    const facet = 'facet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\n';
+    expect(stlTriangleCount(new TextEncoder().encode(`solid s\n${facet.repeat(4)}endsolid s\n`))).toBe(4);
+  });
+
+  it('accepts files up to 100 MB and refuses too dense meshes', () => {
+    expect(importProblem('step', new Uint8Array(5_000_000))).toBeNull();
+    expect(importProblem('step', new Uint8Array(101 * 1024 * 1024))).toEqual({ key: 'import-file.tooLarge', values: { max: 100 } });
+    const dense = new Uint8Array(84 + (MAX_STL_TRIANGLES + 1) * 50);
+    new DataView(dense.buffer).setUint32(80, MAX_STL_TRIANGLES + 1, true);
+    expect(importProblem('stl', dense)?.key).toBe('import-file.tooManyTriangles');
   });
 });

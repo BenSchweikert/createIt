@@ -72,7 +72,7 @@ export async function bootstrap(): Promise<AppContextValue> {
     });
   }
 
-  startAutosave(documentService);
+  await startAutosave(documentService);
 
   return {
     registry,
