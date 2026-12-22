@@ -1,6 +1,12 @@
-import { defineModule } from '@core/api';
+import { defineModule, type CommandContext } from '@core/api';
 import { shellParams } from './params';
 import { ShellDialog } from './ShellDialog';
+
+/** Every body is a mesh body (dense STL): shell cannot work on any of them. */
+const onlyMeshBodies = ({ services }: CommandContext) => {
+  const bodies = services.has('kernel') ? services.get('kernel').bodies() : [];
+  return bodies.length > 0 && bodies.every((b) => b.mesh);
+};
 
 const ICON = '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M7 9.5l5-2.5 5 2.5v5l-5 2.5-5-2.5z" stroke-dasharray="2 1.5"/>';
 
@@ -37,7 +43,7 @@ export default defineModule({
         icon: ICON,
         contextMenu: { kinds: ['face'], order: 30 },
         ribbon: { tab: '3d-model', group: 'feature-fillet.modify', order: 40, size: 'small' },
-        isEnabled: ({ services }) => services.has('ui'),
+        isEnabled: (ctx) => ctx.services.has('ui') && !onlyMeshBodies(ctx),
         run: ({ services }) => services.get('ui').openDialog('feature-shell.dialog'),
       },
     ],

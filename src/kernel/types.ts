@@ -105,6 +105,14 @@ export interface GeometryKernel {
   project(solids: Solid[], view: { direction: Vec3; xDir: Vec3 }, tolerance: number): ProjectedView;
   /** Reads a STEP (exact, converted to mm) or STL file (mesh as a solid, in file units × scale). */
   importFile(format: 'step' | 'stl', data: Uint8Array, scale: number): Solid;
+  /**
+   * Reads a binary or ASCII STL file as a mesh body (file units × scale): it stays a triangle
+   * mesh, for meshes too dense to become exact solids. Booleans with mesh bodies give mesh
+   * bodies; fillet, chamfer and shell refuse them.
+   */
+  importMesh(data: Uint8Array, scale: number): Solid;
+  /** Is the solid a mesh body (see `importMesh`)? */
+  isMesh(solid: Solid): boolean;
   /** STEP (AP214) file of the bodies in `unit`; turned and set on Z = 0 like the meshes when `layFlat` is given. */
   stepFile(bodies: { name: string; solid: Solid }[], unit: LengthUnit, layFlat?: Vec3): Uint8Array;
   /** Exact measurement of one or two elements (faces/edges by index as in `faces`/`edgeInfo`, or whole solids). */
@@ -129,6 +137,9 @@ export interface GeometryKernel {
   /** Model edges as line segments, grouped per edge. */
   edges(solid: Solid, options: TessellationOptions): EdgeMesh;
 }
+
+/** An exact (B-rep) kernel; `HybridKernel` adds mesh bodies on top of it. */
+export type ExactKernel = Omit<GeometryKernel, 'importMesh' | 'isMesh'>;
 
 export type ExtrudeDirection = 'normal' | 'reversed' | 'symmetric';
 

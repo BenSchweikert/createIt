@@ -450,10 +450,20 @@ from Printables to adapt. If there is already a body, the import is joined, othe
 created; the operation and (for STL) the unit of the file can be changed via *Edit* on the entry
 "Imported1". Files up to 100 MB can be imported; the file is stored compressed in the part.
 - **STEP** is exact: holes, fillets, chamfers and sketches on its faces work as on your own bodies.
-- **STL** is a triangle mesh without a unit: join, cut and holes through planar areas work, fillets
-  and chamfers on mesh edges do not. The mesh must be closed. Every triangle becomes a face of the
-  solid, so at most 60,000 triangles can be imported (a mesh of 50,000 triangles takes about half
-  a minute); simplify denser meshes first, e.g. with "Decimate" in Blender.
+- **STL** is a triangle mesh without a unit; the mesh must be closed.
+  - Up to 60,000 triangles it becomes a solid: every triangle becomes a face. Join, cut and holes
+    work; fillets and chamfers on mesh edges make little sense. A mesh of 50,000 triangles takes
+    about half a minute.
+  - Denser meshes (typical for models from Printables, up to 100 MB and millions of triangles) stay
+    a **mesh body** ("Mesh1" in the model browser). Join, cut, intersect, holes, patterns, mirror,
+    measure, print analysis, section view and STL/3MF export work. Planar areas can be picked as
+    sketch planes. Fillet, chamfer, shell and thread are not possible (greyed out when the part
+    has only mesh bodies).
+  - Combining one of your own bodies with a mesh body gives a mesh body; round faces are then
+    finely faceted (0.01 mm).
+  - STEP export of a mesh body writes triangle faces (at most 250,000 triangles), drawing views
+    show edges and outlines without centre lines and diameters, measured distances are approximate
+    (between mesh points).
 
 ## AI Import (Manage › Insert › AI Import)
 

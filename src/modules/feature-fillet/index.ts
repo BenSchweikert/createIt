@@ -1,6 +1,12 @@
-import { defineModule } from '@core/api';
+import { defineModule, type CommandContext } from '@core/api';
 import { ChamferDialog, FilletDialog } from './EdgeDialog';
 import { chamferParams, filletParams } from './params';
+
+/** Every body is a mesh body (dense STL): fillet and chamfer cannot work on any of them. */
+const onlyMeshBodies = ({ services }: CommandContext) => {
+  const bodies = services.has('kernel') ? services.get('kernel').bodies() : [];
+  return bodies.length > 0 && bodies.every((b) => b.mesh);
+};
 
 const ICONS = {
   fillet: '<path d="M4 20V10a6 6 0 016-6h10"/><path d="M4 20h16V4" stroke-dasharray="2 2"/>',
@@ -51,7 +57,7 @@ export default defineModule({
         icon: ICONS.fillet,
         contextMenu: { kinds: ['edge'], order: 20 },
         ribbon: { tab: '3d-model', group: 'feature-fillet.modify', order: 20, size: 'large' },
-        isEnabled: ({ services }) => services.has('ui'),
+        isEnabled: (ctx) => ctx.services.has('ui') && !onlyMeshBodies(ctx),
         run: ({ services }) => services.get('ui').openDialog('feature-fillet.filletDialog'),
       },
       {
@@ -60,7 +66,7 @@ export default defineModule({
         icon: ICONS.chamfer,
         contextMenu: { kinds: ['edge'], order: 21 },
         ribbon: { tab: '3d-model', group: 'feature-fillet.modify', order: 30, size: 'small' },
-        isEnabled: ({ services }) => services.has('ui'),
+        isEnabled: (ctx) => ctx.services.has('ui') && !onlyMeshBodies(ctx),
         run: ({ services }) => services.get('ui').openDialog('feature-fillet.chamferDialog'),
       },
     ],

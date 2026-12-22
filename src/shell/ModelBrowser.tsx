@@ -277,8 +277,11 @@ export function ModelBrowser() {
                           >
                             <span className="tree-toggle" />
                             <TreeIcon name="body" />
-                            <span className="tree-label">
-                              {t("shell.browser.body", { n: body.name })}
+                            <span
+                              className="tree-label"
+                              title={body.mesh ? t("shell.browser.meshBodyHint") : undefined}
+                            >
+                              {t(body.mesh ? "shell.browser.meshBody" : "shell.browser.body", { n: body.name })}
                             </span>
                           </div>
                         </li>

@@ -223,14 +223,23 @@ test('imports a STEP file of several megabytes and keeps it over a reload', asyn
   await expect.poll(async () => (await bodies(page))[0]?.volume ?? 0, { timeout: 30_000 }).toBeCloseTo(8000, 3);
 });
 
-test('refuses an STL mesh that is too dense for a solid body', async ({ page }) => {
-  const stl = Buffer.alloc(84 + 70_000 * 50);
-  stl.writeUInt32LE(70_000, 80);
+test('a dense STL becomes a mesh body: cuts work, fillet is off', async ({ page }) => {
   await page.getByRole('tab', { name: 'Verwalten' }).click();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-command="import-file.import"]').click()]);
-  await chooser.setFiles({ name: 'dicht.stl', mimeType: 'model/stl', buffer: stl });
-  await expect(page.getByTestId('notification')).toContainText('70.000 Dreiecke');
-  expect(await page.evaluate(() => window.__createit!.getFeatures().length)).toBe(0);
+  await chooser.setFiles({ name: 'dicht.stl', mimeType: 'model/stl', buffer: sphereStl(130) }); // 67,340 triangles
+  await expect(page.getByTestId('notification')).toContainText('Netzkörper', { timeout: 60_000 });
+  const ball = (4 / 3) * Math.PI * 20 ** 3;
+  expect((await settledBodies(page))[0]!.volume).toBeCloseTo(ball, -2);
+  await page.getByTestId('bodies-folder').click();
+  await expect(page.locator('[data-body="1"]')).toContainText('Netzkörper1');
+
+  await page.getByRole('tab', { name: '3D-Modell' }).click();
+  await expect(page.locator('[data-command="feature-fillet.fillet"]')).toBeDisabled();
+  await expect(page.locator('[data-command="feature-shell.shell"]')).toBeDisabled();
+  await createPrimitive(page, 'cylinder', { diameter: '10', height: '60', z: '-30' }, 'cut');
+  const [body] = await settledBodies(page);
+  expect(body!.volume).toBeCloseTo((4 / 3) * Math.PI * (20 ** 2 - 5 ** 2) ** 1.5, -2);
+  expect(await page.evaluate(() => window.__createit!.getFeatures().length)).toBe(2);
 });
 
 test('several bodies: hide one in the model browser, export only the visible one', async ({ page }) => {
@@ -358,3 +367,23 @@ test('drawing: dimension between two points, kept with the part, picked and dele
   await dialog.getByTestId('drawing-delete-dimension').click();
   await expect(text).toHaveCount(0);
 });
+
+/** Binary STL of a closed UV sphere (radius 20 mm) with 4n² − 2n triangles. */
+function sphereStl(n: number): Buffer {
+  const at = (i: number, j: number) => {
+    const t = (Math.PI * i) / n;
+    const p = (Math.PI * j) / n;
+    return [20 * Math.sin(t) * Math.cos(p), 20 * Math.sin(t) * Math.sin(p), 20 * Math.cos(t)];
+  };
+  const triangles: number[][] = [];
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < 2 * n; j++) {
+      const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      if (i !== n - 1) triangles.push([...a!, ...b!, ...c!]);
+      if (i !== 0) triangles.push([...a!, ...c!, ...d!]);
+    }
+  const buffer = Buffer.alloc(84 + triangles.length * 50);
+  buffer.writeUInt32LE(triangles.length, 80);
+  triangles.forEach((t, k) => t.forEach((x, q) => buffer.writeFloatLE(x, 84 + k * 50 + 12 + q * 4)));
+  return buffer;
+}

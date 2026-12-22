@@ -80,6 +80,7 @@ export class GeometryEngine {
           edges: edgeMesh.segments,
           edgeGroups: edgeMesh.groups.map((g, i) => ({ ...g, mid: edgeInfo[i]?.mid ?? [0, 0, 0] })),
           volume: this.kernel.volume(body.solid),
+          ...(this.kernel.isMesh(body.solid) ? { mesh: true } : {}),
         });
       } catch (error) {
         errors.push({ featureId: body.id, message: `Tessellation failed: ${String(error)}` });

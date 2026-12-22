@@ -1,5 +1,5 @@
 import { defineModule, type CommandContext } from '@core/api';
-import { MAX_FILE_BYTES, formatOf, importProblem, pack } from './codec';
+import { MAX_FILE_BYTES, MAX_STL_TRIANGLES, formatOf, importProblem, importsAsMesh, pack, stlTriangleCount } from './codec';
 import { ImportFileDialog } from './ImportFileDialog';
 import { importParams } from './params';
 
@@ -20,8 +20,9 @@ function importFile(ctx: CommandContext): void {
     if (!format) return ui.notify(translate('import-file.unsupported'));
     if (file.size > MAX_FILE_BYTES) return ui.notify(translate('import-file.tooLarge', { max: MAX_FILE_BYTES / 1024 / 1024 }));
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const problem = importProblem(format, bytes);
+    const problem = importProblem(bytes);
     if (problem) return ui.notify(translate(problem.key, problem.values));
+    const mesh = importsAsMesh(format, bytes);
     ui.notify(translate('import-file.importing', { name: file.name }));
     const data = pack(bytes);
     const document = ctx.services.get('document');
@@ -29,7 +30,9 @@ function importFile(ctx: CommandContext): void {
     document.addFeature('import-file.body', { fileName: file.name, format, data, unit: 'mm', operation: hasBody ? 'join' : 'newBody' });
     const result = await ctx.services.get('kernel').regenerated();
     const error = result.errors.at(-1);
-    ui.notify(error ? error.message : translate('import-file.imported', { name: file.name }));
+    if (error) ui.notify(error.message);
+    else if (mesh) ui.notify(translate('import-file.importedMesh', { name: file.name, count: stlTriangleCount(bytes), max: MAX_STL_TRIANGLES }));
+    else ui.notify(translate('import-file.imported', { name: file.name }));
   };
   input.click();
 }
@@ -51,11 +54,11 @@ export default defineModule({
       'import-file.unit.in': 'Zoll',
       'import-file.stepHint': 'STEP enthält exakte Geometrie: Bohrungen, Rundungen und Skizzen auf den Flächen funktionieren wie bei eigenen Körpern.',
       'import-file.stlHint':
-        'STL ist ein Dreiecksnetz ohne Einheit. Booleans (Vereinigen, Differenz) gehen, Rundungen und Fasen an Netzkanten nicht. Bei großen Netzen wird das Modell langsam.',
+        'STL ist ein Dreiecksnetz ohne Einheit. Bis 60.000 Dreiecke wird es ein Volumenkörper; dichtere Netze bleiben ein Netzkörper: Vereinigen, Differenz, Bohrungen, Muster und Export gehen, Rundung, Fase, Wandung und Gewinde nicht.',
       'import-file.unsupported': 'Nur STEP- (*.step, *.stp) und STL-Dateien (*.stl) können importiert werden.',
       'import-file.tooLarge': 'Die Datei ist zu groß: Importiert werden können Dateien bis {{max}} MB.',
-      'import-file.tooManyTriangles':
-        'Das STL-Netz hat {{count, number}} Dreiecke. In einen Volumenkörper umwandeln lassen sich höchstens {{max, number}}; vereinfache das Netz vorher (z. B. „Decimate“ in Blender oder „Vereinfachen“ im Slicer).',
+      'import-file.importedMesh':
+        '„{{name}}“ importiert. Mit {{count, number}} Dreiecken (mehr als {{max, number}}) ist es ein Netzkörper: Vereinigen, Differenz, Bohrungen und Export gehen, Rundung, Fase, Wandung und Gewinde nicht.',
       'import-file.importing': '„{{name}}“ wird importiert …',
       'import-file.imported': '„{{name}}“ importiert.',
     },
@@ -69,11 +72,12 @@ export default defineModule({
       'import-file.unit.m': 'Metres',
       'import-file.unit.in': 'Inches',
       'import-file.stepHint': 'STEP contains exact geometry: holes, fillets and sketches on its faces work as on your own bodies.',
-      'import-file.stlHint': 'STL is a triangle mesh without a unit. Booleans (join, cut) work, fillets and chamfers on mesh edges do not. Large meshes make the model slow.',
+      'import-file.stlHint':
+        'STL is a triangle mesh without a unit. Up to 60,000 triangles it becomes a solid body; denser meshes stay a mesh body: join, cut, holes, patterns and export work, fillet, chamfer, shell and thread do not.',
       'import-file.unsupported': 'Only STEP (*.step, *.stp) and STL files (*.stl) can be imported.',
       'import-file.tooLarge': 'The file is too large: files up to {{max}} MB can be imported.',
-      'import-file.tooManyTriangles':
-        'The STL mesh has {{count, number}} triangles. At most {{max, number}} can be turned into a solid body; simplify the mesh first (e.g. "Decimate" in Blender or "Simplify model" in the slicer).',
+      'import-file.importedMesh':
+        '"{{name}}" imported. With {{count, number}} triangles (more than {{max, number}}) it is a mesh body: join, cut, holes and export work, fillet, chamfer, shell and thread do not.',
       'import-file.importing': 'Importing "{{name}}" …',
       'import-file.imported': '"{{name}}" imported.',
     },

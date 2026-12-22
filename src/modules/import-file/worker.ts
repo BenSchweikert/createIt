@@ -1,5 +1,5 @@
 import { defineWorkerModule, type Solid } from '@kernel/api';
-import { MAX_STL_TRIANGLES, STL_UNITS, stlTriangleCount, unpack } from './codec';
+import { STL_UNITS, importsAsMesh, unpack } from './codec';
 import { importParams } from './params';
 
 /**
@@ -30,12 +30,8 @@ export default defineWorkerModule({
       let solid = cache.get(key);
       if (!solid) {
         const bytes = unpack(p.data);
-        // Too dense meshes would exhaust OpenCascade's memory and break the kernel for good.
-        if (p.format === 'stl') {
-          const count = stlTriangleCount(bytes);
-          if (count > MAX_STL_TRIANGLES) throw new Error(`The STL mesh has ${count} triangles; at most ${MAX_STL_TRIANGLES} can become a solid body`);
-        }
-        solid = kernel.importFile(p.format, bytes, scale);
+        // Dense meshes would exhaust OpenCascade's memory as exact solids: they stay meshes.
+        solid = importsAsMesh(p.format, bytes) ? kernel.importMesh(bytes, scale) : kernel.importFile(p.format, bytes, scale);
         cache.set(key, solid);
         while (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
       } else {

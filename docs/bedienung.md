@@ -460,11 +460,20 @@ sonst entsteht ein neuer Körper; Operation und (bei STL) die Einheit der Datei 
 Datei wird komprimiert im Bauteil gespeichert.
 - **STEP** ist exakt: Bohrungen, Rundungen, Fasen und Skizzen auf den Flächen funktionieren wie bei
   eigenen Körpern.
-- **STL** ist ein Dreiecksnetz ohne Einheit: Vereinigen, Differenz, Bohrungen durch ebene Bereiche
-  gehen, Rundungen und Fasen an Netzkanten nicht. Das Netz muss geschlossen sein. Jedes Dreieck
-  wird zu einer Fläche des Körpers, deshalb gehen höchstens 60.000 Dreiecke (ein Netz mit 50.000
-  Dreiecken braucht etwa eine halbe Minute); dichtere Netze vorher vereinfachen, z. B. mit
-  „Decimate“ in Blender.
+- **STL** ist ein Dreiecksnetz ohne Einheit; das Netz muss geschlossen sein.
+  - Bis 60.000 Dreiecke wird es ein Volumenkörper: Jedes Dreieck wird eine Fläche. Vereinigen,
+    Differenz und Bohrungen gehen; Rundungen und Fasen an Netzkanten sind kaum sinnvoll. Ein Netz
+    mit 50.000 Dreiecken braucht etwa eine halbe Minute.
+  - Dichtere Netze (typisch für Modelle von Printables, bis 100 MB und Millionen Dreiecke) bleiben
+    ein **Netzkörper** (im Modell-Browser „Netzkörper1“). Vereinigen, Differenz, Schnittmenge,
+    Bohrungen, Muster, Spiegeln, Messen, Druckanalyse, Schnittansicht und STL-/3MF-Export gehen.
+    Ebene Bereiche lassen sich als Skizzenebene wählen. Nicht möglich sind Rundung, Fase,
+    Wandung und Gewinde (ausgegraut, wenn das Teil nur Netzkörper hat).
+  - Wird ein eigener Körper mit einem Netzkörper verrechnet, wird das Ergebnis ebenfalls ein
+    Netzkörper; runde Flächen sind dann fein facettiert (0,01 mm).
+  - STEP-Export eines Netzkörpers schreibt Dreiecksflächen (höchstens 250.000 Dreiecke),
+    Zeichnungsansichten zeigen Kanten und Umrisse ohne Mittellinien und Durchmesser, Messungen von
+    Abständen sind angenähert (zwischen Netzpunkten).
 
 ## KI-Import (Verwalten › Einfügen › KI-Import)
 

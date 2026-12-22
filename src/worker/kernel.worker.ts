@@ -3,6 +3,7 @@
  * modeling never blocks the user interface.
  */
 import wasmUrl from 'replicad-opencascadejs/wasm?url';
+import manifoldUrl from 'manifold-3d/manifold.wasm?url';
 import type { WorkerMethods, WorkerRequest, WorkerResponse } from '../core/workerProtocol';
 import { createOcctKernel } from '../kernel/occt/OcctKernel';
 import { GeometryEngine } from './engine';
@@ -14,7 +15,7 @@ const scope = self as unknown as {
   onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null;
 };
 
-const engine = createOcctKernel(wasmUrl).then((kernel) => new GeometryEngine(kernel, workerModules));
+const engine = createOcctKernel(wasmUrl, manifoldUrl).then((kernel) => new GeometryEngine(kernel, workerModules));
 
 /** Transfers typed-array buffers instead of copying them. */
 function transferables(value: unknown, out: Transferable[] = []): Transferable[] {

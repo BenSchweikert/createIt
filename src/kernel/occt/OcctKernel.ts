@@ -7,7 +7,9 @@ import type { CylinderData, ElementMeasure, MeasureResult, TessellationOptions, 
 import type { LengthUnit } from '../../core/units';
 import { toWorld, type P2, type PlaneBasis } from '../../core/sketch';
 import type { Edge2D, Loop2D, Region2D } from '../sketch2d';
-import type { EdgeInfo, EdgeMesh, ExtrudeDirection, FaceInfo, GeometryKernel, HoleSpec, Outline2D, ProjectedView, Solid, TriangleMesh } from '../types';
+import { HybridKernel } from '../hybridKernel';
+import { loadManifold } from '../manifold';
+import type { EdgeInfo, EdgeMesh, ExactKernel, ExtrudeDirection, FaceInfo, GeometryKernel, HoleSpec, Outline2D, ProjectedView, Solid, TriangleMesh } from '../types';
 
 /** References match within this distance (mm). */
 const MATCH = 1e-2;
@@ -114,7 +116,7 @@ const toShape = (s: Solid) => s as unknown as Shape3D;
 const toSolid = (s: Shape3D) => s as unknown as Solid;
 const DEG = Math.PI / 180;
 
-class OcctKernel implements GeometryKernel {
+class OcctKernel implements ExactKernel {
   readonly name = 'OpenCascade (replicad)';
 
   box(size: Vec3, baseCenter: Vec3): Solid {
@@ -693,16 +695,17 @@ class OcctKernel implements GeometryKernel {
 let ready: Promise<GeometryKernel> | null = null;
 
 /**
- * Loads the OpenCascade WebAssembly once. In the browser pass the URL of
- * `replicad_single.wasm`; in Node the module finds it next to itself.
+ * Loads OpenCascade and Manifold (mesh bodies) once. In the browser pass the URLs of
+ * `replicad_single.wasm` and `manifold.wasm`; in Node the modules find them next to themselves.
  */
-export function createOcctKernel(wasmUrl?: string): Promise<GeometryKernel> {
+export function createOcctKernel(wasmUrl?: string, manifoldUrl?: string): Promise<GeometryKernel> {
   ready ??= (async () => {
-    const oc = await (opencascade as (options?: { locateFile?: () => string }) => Promise<unknown>)(
-      wasmUrl ? { locateFile: () => wasmUrl } : undefined,
-    );
+    const [oc] = await Promise.all([
+      (opencascade as (options?: { locateFile?: () => string }) => Promise<unknown>)(wasmUrl ? { locateFile: () => wasmUrl } : undefined),
+      loadManifold(manifoldUrl),
+    ]);
     setOC(oc as Parameters<typeof setOC>[0]);
-    return new OcctKernel();
+    return new HybridKernel(new OcctKernel());
   })();
   return ready;
 }

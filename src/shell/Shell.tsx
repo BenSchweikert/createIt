@@ -47,6 +47,12 @@ export function Shell() {
     });
   }, [app]);
 
+  // Commands may depend on the bodies (fillet is off when there are only mesh bodies).
+  useEffect(
+    () => app.geometry.subscribe((s, prev) => s.bodies !== prev.bodies && useUiState.setState((u) => ({ commandRevision: u.commandRevision + 1 }))),
+    [app],
+  );
+
   useEffect(() => {
     const lang = resolveLanguage(language, navigator.language);
     void app.i18n.changeLanguage(lang);

@@ -255,8 +255,8 @@ export interface KernelService {
   workPlane(featureId: string): PlaneBasis | null;
   /** Called after each regeneration; returns the unsubscribe function. */
   onRegenerated(listener: () => void): () => void;
-  /** Bodies of the last regeneration, in model browser order. */
-  bodies(): { id: string; name: string }[];
+  /** Bodies of the last regeneration, in model browser order; `mesh`: a mesh body (dense STL). */
+  bodies(): { id: string; name: string; mesh?: boolean }[];
   export(request: ExportRequest): Promise<ExportResult>;
   /** Exact measurement of faces, edges or bodies of the current part (after regeneration). */
   measure(refs: MeasureRef[]): Promise<MeasureResult>;

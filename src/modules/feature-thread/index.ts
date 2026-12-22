@@ -1,6 +1,12 @@
-import { defineModule } from '@core/api';
+import { defineModule, type CommandContext } from '@core/api';
 import { threadParams } from './params';
 import { ThreadDialog } from './ThreadDialog';
+
+/** Every body is a mesh body (dense STL): a thread cannot work on any of them. */
+const onlyMeshBodies = ({ services }: CommandContext) => {
+  const bodies = services.has('kernel') ? services.get('kernel').bodies() : [];
+  return bodies.length > 0 && bodies.every((b) => b.mesh);
+};
 
 // Own artwork: a bolt with thread lines.
 const ICON = '<path d="M8 3h8v4H8z"/><path d="M9 7v14h6V7"/><path d="M9 10l6-1.5M9 13l6-1.5M9 16l6-1.5M9 19l6-1.5"/>';
@@ -64,7 +70,7 @@ export default defineModule({
         icon: ICON,
         contextMenu: { kinds: ['face'], order: 35, when: (item) => item?.kind === 'face' && !!item.cylinder },
         ribbon: { tab: '3d-model', group: 'feature-fillet.modify', order: 50, size: 'small' },
-        isEnabled: ({ services }) => services.has('ui'),
+        isEnabled: (ctx) => ctx.services.has('ui') && !onlyMeshBodies(ctx),
         run: ({ services }) => services.get('ui').openDialog('feature-thread.dialog'),
       },
     ],

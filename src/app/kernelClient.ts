@@ -78,7 +78,7 @@ export function createKernelClient(
   return {
     status: () => geometry.getState().status,
     regenerated: () => schedule(),
-    bodies: () => geometry.getState().bodies.map((b) => ({ id: b.id, name: b.name })),
+    bodies: () => geometry.getState().bodies.map((b) => ({ id: b.id, name: b.name, ...(b.mesh ? { mesh: true } : {}) })),
     workPlane: (featureId) => geometry.getState().workPlanes.find((w) => w.featureId === featureId)?.plane ?? null,
     onRegenerated: (listener) => geometry.subscribe((s, prev) => s.workPlanes !== prev.workPlanes && listener()),
     export: async (request) => {

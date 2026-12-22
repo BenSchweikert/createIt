@@ -31,8 +31,9 @@ export const STL_UNITS = { mm: 1, cm: 10, m: 1000, in: 25.4 } as const;
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 /**
- * Every STL triangle becomes a face of an exact solid. Above this count OpenCascade's
- * WebAssembly memory runs out (about 100,000 triangles crash it; 62,000 work).
+ * Up to this count every STL triangle becomes a face of an exact solid. Above it OpenCascade's
+ * WebAssembly memory would run out (about 100,000 triangles crash it; 62,000 work), so denser
+ * meshes are imported as mesh bodies.
  */
 export const MAX_STL_TRIANGLES = 60_000;
 
@@ -48,11 +49,12 @@ export function stlTriangleCount(bytes: Uint8Array): number {
 }
 
 /** Why a file cannot be imported (translation key and values), or null. */
-export function importProblem(format: 'step' | 'stl', bytes: Uint8Array): { key: string; values?: Record<string, number> } | null {
+export function importProblem(bytes: Uint8Array): { key: string; values?: Record<string, number> } | null {
   if (bytes.length > MAX_FILE_BYTES) return { key: 'import-file.tooLarge', values: { max: MAX_FILE_BYTES / 1024 / 1024 } };
-  if (format === 'stl') {
-    const count = stlTriangleCount(bytes);
-    if (count > MAX_STL_TRIANGLES) return { key: 'import-file.tooManyTriangles', values: { count, max: MAX_STL_TRIANGLES } };
-  }
   return null;
+}
+
+/** STL files with more triangles than `MAX_STL_TRIANGLES` become mesh bodies. */
+export function importsAsMesh(format: 'step' | 'stl', bytes: Uint8Array): boolean {
+  return format === 'stl' && stlTriangleCount(bytes) > MAX_STL_TRIANGLES;
 }

@@ -42,8 +42,10 @@ export interface BodyMesh {
   edges: Float32Array;
   /** Per B-rep edge: its range in `edges` (in segments) and its midpoint (reference fingerprint). */
   edgeGroups: { start: number; count: number; mid: Vec3 }[];
-  /** Exact volume from the B-rep, in mm³. */
+  /** Exact volume from the B-rep, in mm³ (mesh bodies: of the triangles). */
   volume: number;
+  /** A mesh body (dense STL): no fillet, chamfer, shell or thread on it. */
+  mesh?: boolean;
   /** Triangle index ranges per B-rep face; planar faces carry their sketch plane, cylindrical ones their axis. */
   faces: { start: number; count: number; center: Vec3; plane: PlaneData | null; cylinder?: CylinderData }[];
 }
